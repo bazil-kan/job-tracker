@@ -1,0 +1,40 @@
+.notes {
+  max-width: 280px;
+  white-space: pre-line;
+}
+
+/* Kanban board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.board-column {
+  background: #e9ecef;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  min-height: 60vh;
+  transition: background-color 0.15s;
+}
+
+.board-column.drop-target {
+  background: #cfe2ff;
+}
+
+.board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 3rem;
+}
+
+.board-card {
+  cursor: grab;
+}
+
+.board-card.dragging {
+  opacity: 0.5;
+}

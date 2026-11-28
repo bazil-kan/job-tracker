@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · Job Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">{{ title }}</h1>
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="company">Company *</label>
+              <input class="form-control" id="company" name="company" value="{{ job.company or '' }}" required autofocus>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="role">Role *</label>
+              <input class="form-control" id="role" name="role" value="{{ job.role or '' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="status">Status</label>
+              <select class="form-select" id="status" name="status">
+                {% for s in statuses %}
+                  <option {% if s == job.status %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="date_applied">Date applied</label>
+              <input class="form-control" type="date" id="date_applied" name="date_applied" value="{{ job.date_applied or '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="link">Job posting link</label>
+              <input class="form-control" type="url" id="link" name="link" value="{{ job.link or '' }}" placeholder="https://">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="notes">Notes</label>
+              <textarea class="form-control" id="notes" name="notes" rows="4" placeholder="Referral, recruiter contact, interview dates…">{{ job.notes or '' }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

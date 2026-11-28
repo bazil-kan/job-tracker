@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Stats · Job Tracker{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Stats</h1>
+
+<div class="row g-3 mb-4">
+  {% for label, value in [
+       ("Applications sent", applied),
+       ("Interview rate", interview_rate ~ "%"),
+       ("Offers", offers),
+       ("Need follow-up", follow_ups|length),
+     ] %}
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="fs-3 fw-semibold">{{ value }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Applications by status</h2>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Applications per month</h2>
+        {% if months %}
+          <canvas id="monthChart" height="220"></canvas>
+        {% else %}
+          <p class="text-muted small mb-0">Add an application with a date to see this chart.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h6">Waiting {{ follow_up_days }}+ days with no update</h2>
+    {% if follow_ups %}
+      <ul class="list-group list-group-flush">
+        {% for job in follow_ups %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span><strong>{{ job.company }}</strong> · {{ job.role }}
+            <span class="text-muted small">(last update {{ job.updated_at }})</span></span>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit', job_id=job.id) }}">Update</a>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted small mb-0">Nothing to chase right now.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const barOptions = {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+  };
+
+  new Chart(document.getElementById("statusChart"), {
+    type: "bar",
+    data: {
+      labels: {{ statuses|tojson }},
+      datasets: [{
+        data: {{ status_counts|tojson }},
+        backgroundColor: ["#6c757d", "#0d6efd", "#ffc107", "#198754", "#dc3545"],
+      }],
+    },
+    options: barOptions,
+  });
+
+  const monthCanvas = document.getElementById("monthChart");
+  if (monthCanvas) {
+    new Chart(monthCanvas, {
+      type: "bar",
+      data: {
+        labels: {{ months|tojson }},
+        datasets: [{ data: {{ month_counts|tojson }}, backgroundColor: "#0d6efd" }],
+      },
+      options: barOptions,
+    });
+  }
+</script>
+{% endblock %}
