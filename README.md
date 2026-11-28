@@ -23,7 +23,7 @@ Built with **Python, Flask, SQLite, Bootstrap and Chart.js**.
 Requires Python 3.9 or newer.
 
 ```bash
-git clone https://github.com/<your-username>/job-tracker.git
+git clone https://github.com/bazil-kan/job-tracker.git
 cd job-tracker
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
